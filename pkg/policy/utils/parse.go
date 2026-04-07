@@ -36,6 +36,10 @@ func ParseCiliumNetworkPolicy(logger *slog.Logger, clusterName string, cnp *cili
 }
 
 func ParseCiliumRule(logger *slog.Logger, clusterName, namespace, name string, uid k8sTypes.UID, r *api.Rule) types.PolicyEntries {
+	if r == nil {
+		return nil
+	}
+
 	rulesCount := len(r.Ingress) + len(r.IngressDeny) + len(r.Egress) + len(r.EgressDeny)
 	entries := make(types.PolicyEntries, 0, rulesCount)
 
