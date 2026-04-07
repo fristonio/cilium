@@ -52,16 +52,20 @@ func createDerivativeCNP(ctx context.Context, logger *slog.Logger, clusterName s
 		err   error
 	)
 
-	rules, err = cnp.Parse(logger, clusterName)
+	err = cnp.Validate()
 	if err != nil {
 		// We return a valid pointer for derivative policy here instead of nil.
 		// This object is used to get generated name for the derivative policy
 		// when updating the status of the network policy.
-		return derivativeCNP, fmt.Errorf("cannot parse CNP: %w", err)
+		return derivativeCNP, fmt.Errorf("invalid CNP: %w", err)
 	}
 
-	derivativeCNP.Specs, err = createAPIRules(ctx, rules)
+	if cnp.Spec != nil {
+		rules = append(rules, cnp.Spec)
+	}
+	rules = append(rules, cnp.Specs...)
 
+	derivativeCNP.Specs, err = createAPIRules(ctx, rules)
 	return derivativeCNP, err
 }
 
@@ -99,16 +103,20 @@ func createDerivativeCCNP(ctx context.Context, logger *slog.Logger, clusterName 
 		err   error
 	)
 
-	rules, err = ccnp.Parse(logger, clusterName)
+	err = ccnp.Validate()
 	if err != nil {
 		// We return a valid pointer for derivative policy here instead of nil.
 		// This object is used to get generated name for the derivative policy
 		// when updating the status of the network policy.
-		return derivativeCCNP, fmt.Errorf("cannot parse CCNP: %w", err)
+		return derivativeCCNP, fmt.Errorf("invalid CCNP: %w", err)
 	}
 
-	derivativeCCNP.Specs, err = createAPIRules(ctx, rules)
+	if ccnp.Spec != nil {
+		rules = append(rules, ccnp.Spec)
+	}
+	rules = append(rules, ccnp.Specs...)
 
+	derivativeCCNP.Specs, err = createAPIRules(ctx, rules)
 	return derivativeCCNP, err
 }
 

@@ -16,12 +16,12 @@ import (
 	"github.com/cilium/cilium/pkg/annotation"
 	cmtypes "github.com/cilium/cilium/pkg/clustermesh/types"
 	k8sConst "github.com/cilium/cilium/pkg/k8s/apis/cilium.io"
-	k8sCiliumUtils "github.com/cilium/cilium/pkg/k8s/apis/cilium.io/utils"
 	slim_metav1 "github.com/cilium/cilium/pkg/k8s/slim/k8s/apis/meta/v1"
 	"github.com/cilium/cilium/pkg/labels"
 	"github.com/cilium/cilium/pkg/option"
 	"github.com/cilium/cilium/pkg/policy/api"
 	"github.com/cilium/cilium/pkg/policy/types"
+	"github.com/cilium/cilium/pkg/policy/utils"
 )
 
 const (
@@ -210,7 +210,7 @@ func GetKCNPPolicyLabels(logger *slog.Logger, cnp *policyv1alpha2.ClusterNetwork
 		policyName = cnp.Name
 	}
 
-	return k8sCiliumUtils.GetPolicyLabels("", policyName, policyUID, resourceTypeClusterNetworkPolicy)
+	return utils.GetPolicyLabels("", policyName, policyUID, resourceTypeClusterNetworkPolicy)
 }
 
 func actionToVerdict(action policyv1alpha2.ClusterNetworkPolicyRuleAction) types.Verdict {

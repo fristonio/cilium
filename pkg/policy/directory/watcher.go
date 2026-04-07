@@ -18,7 +18,6 @@ import (
 
 	ipcacheTypes "github.com/cilium/cilium/pkg/ipcache/types"
 	k8sConst "github.com/cilium/cilium/pkg/k8s/apis/cilium.io"
-	k8sCiliumUtils "github.com/cilium/cilium/pkg/k8s/apis/cilium.io/utils"
 	cilium_v2 "github.com/cilium/cilium/pkg/k8s/apis/cilium.io/v2"
 	"github.com/cilium/cilium/pkg/labels"
 	"github.com/cilium/cilium/pkg/logging"
@@ -26,7 +25,7 @@ import (
 	"github.com/cilium/cilium/pkg/metrics"
 	policycell "github.com/cilium/cilium/pkg/policy/cell"
 	policytypes "github.com/cilium/cilium/pkg/policy/types"
-	policyutils "github.com/cilium/cilium/pkg/policy/utils"
+	"github.com/cilium/cilium/pkg/policy/utils"
 	"github.com/cilium/cilium/pkg/source"
 	"github.com/cilium/cilium/pkg/time"
 )
@@ -76,10 +75,10 @@ func getLabels(fileName string, cnp *cilium_v2.CiliumNetworkPolicy) labels.Label
 	if ns != "" {
 		nsLabel := labels.NewLabel(k8sConst.PolicyLabelNamespace, ns, labels.LabelSourceDirectory)
 		labelsArr = append(labelsArr, nsLabel)
-		srcLabel := labels.NewLabel("policy-derived-from", k8sCiliumUtils.ResourceTypeCiliumNetworkPolicy, labels.LabelSourceDirectory)
+		srcLabel := labels.NewLabel("policy-derived-from", utils.ResourceTypeCiliumNetworkPolicy, labels.LabelSourceDirectory)
 		labelsArr = append(labelsArr, srcLabel)
 	} else {
-		srcLabel := labels.NewLabel("policy-derived-from", k8sCiliumUtils.ResourceTypeCiliumClusterwideNetworkPolicy, labels.LabelSourceDirectory)
+		srcLabel := labels.NewLabel("policy-derived-from", utils.ResourceTypeCiliumClusterwideNetworkPolicy, labels.LabelSourceDirectory)
 		labelsArr = append(labelsArr, srcLabel)
 	}
 
@@ -97,22 +96,22 @@ func (p *policyWatcher) addToPolicyEngine(cnp *cilium_v2.CiliumNetworkPolicy, cn
 		fileName,
 	)
 
-	// convert to rules
-	rules, err := cnp.Parse(p.log, p.clusterName)
+	err := cnp.Validate()
 	if err != nil {
 		return err
 	}
 
-	// update labels
+	rules := utils.ParseCiliumNetworkPolicy(p.log, p.clusterName, cnp)
+	// Update rules labels.
 	lbls := getLabels(fileName, cnp)
-	for _, r := range rules {
-		r.Labels = lbls
+	for i := range rules {
+		rules[i].Labels = lbls
 	}
 
 	dc := make(chan uint64, 1)
 	// add to policy engine
 	p.policyImporter.UpdatePolicy(&policytypes.PolicyUpdate{
-		Rules:               policyutils.RulesToPolicyEntries(rules),
+		Rules:               rules,
 		Source:              source.Directory,
 		Resource:            resourceID,
 		ProcessingStartTime: time.Now(),
