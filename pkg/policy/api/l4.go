@@ -3,6 +3,12 @@
 
 package api
 
+import (
+	"strings"
+
+	"github.com/cilium/cilium/pkg/iana"
+)
+
 // L4Proto is a layer 4 protocol name
 type L4Proto string
 
@@ -84,6 +90,20 @@ func (p PortProtocol) Covers(other PortProtocol) bool {
 		return p.Protocol.IsAny()
 	}
 	return true
+}
+
+func (pp *PortProtocol) Sanitize() {
+	// Port names are formatted as IANA Service Names. This means that
+	// some legal numeric literals are no longer considered numbers, e.g,
+	// 0x10 is now considered a name rather than number 16.
+	if iana.IsSvcName(pp.Port) {
+		pp.Port = strings.ToLower(pp.Port) // Normalize for case insensitive comparison
+	}
+
+	// Sanitize assumes that validation has already been done beforehand.
+	if l4Proto, err := ParseL4Proto(string(pp.Protocol)); err == nil {
+		pp.Protocol = l4Proto
+	}
 }
 
 // Secret is a reference to a secret, backed by k8s or local file system.
