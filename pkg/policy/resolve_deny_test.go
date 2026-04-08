@@ -15,11 +15,11 @@ import (
 	k8stypes "k8s.io/apimachinery/pkg/types"
 
 	"github.com/cilium/cilium/pkg/identity"
-	"github.com/cilium/cilium/pkg/k8s/apis/cilium.io/utils"
 	"github.com/cilium/cilium/pkg/labels"
 	"github.com/cilium/cilium/pkg/option"
 	"github.com/cilium/cilium/pkg/policy/api"
 	"github.com/cilium/cilium/pkg/policy/types"
+	"github.com/cilium/cilium/pkg/policy/utils"
 )
 
 func GenerateL3IngressDenyRules(numRules int) (api.Rules, identity.IdentityMap) {
@@ -41,7 +41,6 @@ func GenerateL3IngressDenyRules(numRules int) (api.Rules, identity.IdentityMap) 
 			EndpointSelector: fooSelector,
 			IngressDeny:      []api.IngressDenyRule{ingDenyRule},
 		}
-		rule.Sanitize()
 		rules = append(rules, &rule)
 	}
 
@@ -175,7 +174,6 @@ func GenerateCIDRDenyRules(numRules int) (api.Rules, identity.IdentityMap) {
 			EgressDeny:       []api.EgressDenyRule{generateCIDREgressDenyRule(i + 773)},
 			Labels:           utils.GetPolicyLabels("default", fmt.Sprintf("cidr-%d", i), uuid, utils.ResourceTypeCiliumNetworkPolicy),
 		}
-		rule.Sanitize()
 		rules = append(rules, &rule)
 	}
 	return rules, generateCIDRIdentities(rules)
@@ -238,7 +236,6 @@ func TestL3WithIngressDenyWildcard(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 
@@ -309,7 +306,6 @@ func TestL3WithLocalHostWildcardd(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 
@@ -395,7 +391,6 @@ func TestMapStateWithIngressDenyWildcard(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 
@@ -509,7 +504,6 @@ func TestMapStateWithIngressDeny(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 

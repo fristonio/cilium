@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"k8s.io/apimachinery/pkg/util/intstr"
 
@@ -43,8 +42,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err := validPortRule.Sanitize()
-	require.Equal(t, err, validPortRule.Validate())
+	err := validPortRule.Validate()
 	require.NoError(t, err)
 
 	// Rule is invalid because no port is specified for DNS proxy rule.
@@ -66,8 +64,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = validPortRule.Sanitize()
-	require.Equal(t, err, validPortRule.Validate())
+	err = validPortRule.Validate()
 	require.Error(t, err, "Port 53 must be specified for DNS rules")
 
 	// Rule is valid because all protocols are allowed for L7 rules with ToFQDNs.
@@ -93,8 +90,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = validPortRule.Sanitize()
-	require.Equal(t, err, validPortRule.Validate())
+	err = validPortRule.Validate()
 	require.NoError(t, err, "Saw an error for a L7 rule with DNS rules. This should be allowed.")
 
 	validSCTPRule := Rule{
@@ -113,8 +109,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = validSCTPRule.Sanitize()
-	require.Equal(t, err, validSCTPRule.Validate())
+	err = validSCTPRule.Validate()
 	require.NoError(t, err, "Saw an error for an SCTP rule.")
 
 	validSCTPDenyRule := Rule{
@@ -133,8 +128,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = validSCTPDenyRule.Sanitize()
-	require.Equal(t, err, validSCTPDenyRule.Validate())
+	err = validSCTPDenyRule.Validate()
 	require.NoError(t, err, "Saw an error for an SCTP deny rule.")
 
 	// Rule is invalid because only ProtoTCP is allowed for L7 rules (except with DNS, below).
@@ -159,8 +153,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.ErrorContains(t, err, "L7 rules can only apply to TCP (not UDP) except for DNS rules")
 
 	// Rule is invalid because DNS proxy rules are not allowed on ingress rules.
@@ -185,8 +178,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.Error(t, err, "DNS rule should not be allowed on ingress")
 
 	// Rule is invalid because only ProtoTCP is allowed for L7 rules (except with DNS, below).
@@ -211,8 +203,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.Error(t, err)
 	require.Equal(t, "L7 rules can only apply to TCP (not ANY) except for DNS rules", err.Error())
 
@@ -239,8 +230,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.Error(t, err)
 	require.Equal(t, "L7 rules can only apply to TCP (not UDP) except for DNS rules", err.Error())
 
@@ -267,8 +257,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 		},
 	}
 
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.Error(t, err)
 	require.Equal(t, "L7 rules can only apply to TCP (not UDP) except for DNS rules", err.Error())
 
@@ -289,8 +278,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = validPortRule.Sanitize()
-	require.Equal(t, err, validPortRule.Validate())
+	err = validPortRule.Validate()
 	require.NoError(t, err)
 
 	// Rule is invalid because empty ServerNames are not allowed
@@ -310,8 +298,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.ErrorIs(t, err, errEmptyServerName)
 
 	//  Rule is invalid because ServerNames with L7 rules are not allowed without TLS termination.
@@ -336,8 +323,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.Error(t, err)
 	require.Equal(t, "ServerNames are not allowed with L7 rules without TLS termination", err.Error())
 
@@ -368,8 +354,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = validPortRule.Sanitize()
-	require.Equal(t, err, validPortRule.Validate())
+	err = validPortRule.Validate()
 	require.NoError(t, err)
 
 	// Rule is valid because Listener is allowed on egress, default Kind
@@ -394,8 +379,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = validPortRule.Sanitize()
-	require.Equal(t, err, validPortRule.Validate())
+	err = validPortRule.Validate()
 	require.NoError(t, err)
 
 	// Rule is valid because Listener is allowed on egress, Kind CiliumClusterwideEnvoyConfig
@@ -421,8 +405,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = validPortRule.Sanitize()
-	require.Equal(t, err, validPortRule.Validate())
+	err = validPortRule.Validate()
 	require.NoError(t, err)
 
 	// Rule is valid because Listener is allowed on egress, Kind CiliumEnvoyConfig
@@ -448,8 +431,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = validPortRule.Sanitize()
-	require.Equal(t, err, validPortRule.Validate())
+	err = validPortRule.Validate()
 	require.NoError(t, err)
 
 	// Rule is invalid because Listener is not allowed on ingress (yet)
@@ -474,8 +456,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.Error(t, err)
 	require.Equal(t, "Listener is not allowed on ingress (myCustomListener)", err.Error())
 
@@ -506,8 +487,7 @@ func TestL7RulesWithNonTCPProtocols(t *testing.T) {
 			},
 		},
 	}
-	err = invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err = invalidPortRule.Validate()
 	require.Error(t, err)
 	require.Equal(t, "Listener is not allowed with L7 rules (myCustomListener)", err.Error())
 }
@@ -535,8 +515,7 @@ func TestL7RuleRejectsEmptyPort(t *testing.T) {
 		},
 	}
 
-	err := invalidL7PortRule.Sanitize()
-	require.Equal(t, err, invalidL7PortRule.Validate())
+	err := invalidL7PortRule.Validate()
 	require.Error(t, err)
 }
 
@@ -565,8 +544,7 @@ func TestHTTPRuleRegexes(t *testing.T) {
 		},
 	}
 
-	err := invalidHTTPRegexPathRule.Sanitize()
-	require.Equal(t, err, invalidHTTPRegexPathRule.Validate())
+	err := invalidHTTPRegexPathRule.Validate()
 	require.Error(t, err)
 
 	invalidHTTPRegexMethodRule := Rule{
@@ -591,73 +569,59 @@ func TestHTTPRuleRegexes(t *testing.T) {
 		},
 	}
 
-	err = invalidHTTPRegexMethodRule.Sanitize()
-	require.Equal(t, err, invalidHTTPRegexMethodRule.Validate())
+	err = invalidHTTPRegexMethodRule.Validate()
 	require.Error(t, err)
 }
 
 // Test the validation of CIDR rule prefix definitions
-func TestCIDRsanitize(t *testing.T) {
+func TestCIDRValidate(t *testing.T) {
 	sel := EndpointSelector{LabelSelector: &slim_metav1.LabelSelector{MatchLabels: map[string]string{"foo": "bar"}}}
-	expectedSel := NewESFromK8sLabelSelector(labels.LabelSourceCIDRGroupKeyPrefix, sel.LabelSelector)
 
 	cidr := CIDRRule{}
-	err := cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err := cidr.Validate()
 	require.Error(t, err)
 
 	// IPv4
 	cidr = CIDRRule{Cidr: "0.0.0.0/0"}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
 
 	cidr = CIDRRule{Cidr: "10.0.0.0/24"}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
 
 	cidr = CIDRRule{Cidr: "192.0.2.3/32"}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
 
 	// IPv6
 	cidr = CIDRRule{Cidr: "::/0"}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
 
 	cidr = CIDRRule{Cidr: "ff02::/64"}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
 
 	cidr = CIDRRule{Cidr: "", CIDRGroupRef: "cidrgroup"}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
 
 	cidr = CIDRRule{Cidr: "", CIDRGroupSelector: sel}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
-	require.Equal(t, expectedSel, cidr.CIDRGroupSelector)
 
 	cidr = CIDRRule{Cidr: "", CIDRGroupRef: "foo", CIDRGroupSelector: sel}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.Error(t, err)
 
 	cidr = CIDRRule{Cidr: "2001:0db8:85a3:0000:0000:8a2e:0370:7334/128"}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
 
 	// Non-contiguous mask.
 	cidr = CIDRRule{Cidr: "10.0.0.0/254.0.0.255"}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.Error(t, err)
 
 	// Valid ExceptCIDRs
@@ -665,8 +629,7 @@ func TestCIDRsanitize(t *testing.T) {
 		Cidr:        "10.0.0.0/24",
 		ExceptCIDRs: []CIDR{"10.0.0.1/32", "10.0.0.128/25"},
 	}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.NoError(t, err)
 
 	// Invalid ExceptCIDRs: Broader than main CIDR
@@ -674,8 +637,7 @@ func TestCIDRsanitize(t *testing.T) {
 		Cidr:        "10.0.0.0/24",
 		ExceptCIDRs: []CIDR{"10.0.0.0/16"},
 	}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.Error(t, err)
 
 	// Invalid ExceptCIDRs: Outside main CIDR
@@ -683,12 +645,11 @@ func TestCIDRsanitize(t *testing.T) {
 		Cidr:        "10.0.0.0/24",
 		ExceptCIDRs: []CIDR{"10.1.0.0/24"},
 	}
-	err = cidr.sanitize()
-	require.Equal(t, err, cidr.Validate())
+	err = cidr.Validate()
 	require.Error(t, err)
 }
 
-func TestToServicesSanitize(t *testing.T) {
+func TestToServicesValidate(t *testing.T) {
 	svcLabels := map[string]string{
 		"app": "tested-service",
 	}
@@ -718,7 +679,6 @@ func TestToServicesSanitize(t *testing.T) {
 		},
 	}
 
-	require.NoError(t, toServicesL3L4.Sanitize())
 	require.NoError(t, toServicesL3L4.Validate())
 
 	toServicesDenyL3L4 := Rule{
@@ -745,7 +705,6 @@ func TestToServicesSanitize(t *testing.T) {
 		},
 	}
 
-	require.NoError(t, toServicesDenyL3L4.Sanitize())
 	require.NoError(t, toServicesDenyL3L4.Validate())
 }
 
@@ -772,8 +731,7 @@ func TestPortRangesNotAllowedWithDNSRules(t *testing.T) {
 			},
 		},
 	}
-	err := invalidPortRule.Sanitize()
-	require.Equal(t, err, invalidPortRule.Validate())
+	err := invalidPortRule.Validate()
 	require.Error(t, err)
 	require.Equal(t, "DNS rules do not support port ranges", err.Error())
 }
@@ -802,8 +760,7 @@ func TestL7RulesWithNodeSelector(t *testing.T) {
 			},
 		},
 	}
-	err := invalidL7RuleIngress.Sanitize()
-	require.Equal(t, err, invalidL7RuleIngress.Validate())
+	err := invalidL7RuleIngress.Validate()
 	require.Equal(t, "L7 policy is not supported on host ingress yet", err.Error())
 
 	invalidL7RuleEgress := Rule{
@@ -818,8 +775,7 @@ func TestL7RulesWithNodeSelector(t *testing.T) {
 		},
 	}
 
-	err = invalidL7RuleEgress.Sanitize()
-	require.Equal(t, err, invalidL7RuleEgress.Validate())
+	err = invalidL7RuleEgress.Validate()
 	require.Equal(t, "L7 protocol HTTP is not supported on host egress yet", err.Error())
 
 	validL7RuleEgress := Rule{
@@ -842,8 +798,7 @@ func TestL7RulesWithNodeSelector(t *testing.T) {
 			},
 		},
 	}
-	err = validL7RuleEgress.Sanitize()
-	require.Equal(t, err, validL7RuleEgress.Validate())
+	err = validL7RuleEgress.Validate()
 	require.NoError(t, err)
 
 	validNodeRuleIngress := Rule{
@@ -856,8 +811,7 @@ func TestL7RulesWithNodeSelector(t *testing.T) {
 			},
 		},
 	}
-	err = validNodeRuleIngress.Sanitize()
-	require.Equal(t, err, validNodeRuleIngress.Validate())
+	err = validNodeRuleIngress.Validate()
 	require.NoError(t, err)
 
 	validNodeRuleIngressDeny := Rule{
@@ -870,8 +824,7 @@ func TestL7RulesWithNodeSelector(t *testing.T) {
 			},
 		},
 	}
-	err = validNodeRuleIngressDeny.Sanitize()
-	require.Equal(t, err, validNodeRuleIngressDeny.Validate())
+	err = validNodeRuleIngressDeny.Validate()
 	require.NoError(t, err)
 }
 
@@ -897,8 +850,7 @@ func TestInvalidEndpointSelectors(t *testing.T) {
 		EndpointSelector: invalidSel,
 	}
 
-	err := invalidEpSelectorRule.Sanitize()
-	require.Equal(t, err, invalidEpSelectorRule.Validate())
+	err := invalidEpSelectorRule.Validate()
 	require.Error(t, err)
 
 	invalidEpSelectorIngress := Rule{
@@ -912,8 +864,7 @@ func TestInvalidEndpointSelectors(t *testing.T) {
 		},
 	}
 
-	err = invalidEpSelectorIngress.Sanitize()
-	require.Equal(t, err, invalidEpSelectorIngress.Validate())
+	err = invalidEpSelectorIngress.Validate()
 	require.Error(t, err)
 
 	invalidEpSelectorIngressDeny := Rule{
@@ -927,8 +878,7 @@ func TestInvalidEndpointSelectors(t *testing.T) {
 		},
 	}
 
-	err = invalidEpSelectorIngressDeny.Sanitize()
-	require.Equal(t, err, invalidEpSelectorIngressDeny.Validate())
+	err = invalidEpSelectorIngressDeny.Validate()
 	require.Error(t, err)
 
 	invalidEpSelectorEgress := Rule{
@@ -942,8 +892,7 @@ func TestInvalidEndpointSelectors(t *testing.T) {
 		},
 	}
 
-	err = invalidEpSelectorEgress.Sanitize()
-	require.Equal(t, err, invalidEpSelectorEgress.Validate())
+	err = invalidEpSelectorEgress.Validate()
 	require.Error(t, err)
 
 	invalidEpSelectorEgressDeny := Rule{
@@ -957,8 +906,7 @@ func TestInvalidEndpointSelectors(t *testing.T) {
 		},
 	}
 
-	err = invalidEpSelectorEgressDeny.Sanitize()
-	require.Equal(t, err, invalidEpSelectorEgressDeny.Validate())
+	err = invalidEpSelectorEgressDeny.Validate()
 	require.Error(t, err)
 }
 
@@ -982,8 +930,7 @@ func TestPrivilegedNodeSelector(t *testing.T) {
 		NodeSelector: invalidSel,
 		Egress:       []EgressRule{{}},
 	}
-	err := invalidNodeSelectorRule.Sanitize()
-	require.Equal(t, err, invalidNodeSelectorRule.Validate())
+	err := invalidNodeSelectorRule.Validate()
 	require.EqualError(t, err, "invalid label selector: matchExpressions[0].operator: Invalid value: \"asdfasdfasdf\": not a valid selector operator")
 
 	invalidRuleBothSelectors := Rule{
@@ -991,15 +938,13 @@ func TestPrivilegedNodeSelector(t *testing.T) {
 		NodeSelector:     WildcardEndpointSelector,
 		Egress:           []EgressRule{{}},
 	}
-	err = invalidRuleBothSelectors.Sanitize()
-	require.Equal(t, err, invalidRuleBothSelectors.Validate())
+	err = invalidRuleBothSelectors.Validate()
 	require.Equal(t, "rule cannot have both EndpointSelector and NodeSelector", err.Error())
 
 	invalidRuleNoSelector := Rule{
 		Egress: []EgressRule{{}},
 	}
-	err = invalidRuleNoSelector.Sanitize()
-	require.Equal(t, err, invalidRuleNoSelector.Validate())
+	err = invalidRuleNoSelector.Validate()
 	require.Equal(t, "rule must have one of EndpointSelector or NodeSelector", err.Error())
 }
 
@@ -1026,8 +971,7 @@ func TestTooManyPortsRule(t *testing.T) {
 			},
 		},
 	}
-	err := tooManyPortsRule.Sanitize()
-	require.Equal(t, err, tooManyPortsRule.Validate())
+	err := tooManyPortsRule.Validate()
 	require.Error(t, err)
 
 	tooManyDenyPortsRule := Rule{
@@ -1043,8 +987,7 @@ func TestTooManyPortsRule(t *testing.T) {
 			},
 		},
 	}
-	err = tooManyDenyPortsRule.Sanitize()
-	require.Equal(t, err, tooManyDenyPortsRule.Validate())
+	err = tooManyDenyPortsRule.Validate()
 	require.Error(t, err)
 }
 
@@ -1067,8 +1010,7 @@ func TestInvalidIPProtocolRules(t *testing.T) {
 		},
 	}
 
-	err := nonZeroPortRule1.Sanitize()
-	require.Equal(t, err, nonZeroPortRule1.Validate())
+	err := nonZeroPortRule1.Validate()
 	require.Error(t, err)
 
 	nonZeroPortRule2 := Rule{
@@ -1089,8 +1031,7 @@ func TestInvalidIPProtocolRules(t *testing.T) {
 		},
 	}
 
-	err = nonZeroPortRule2.Sanitize()
-	require.Equal(t, err, nonZeroPortRule2.Validate())
+	err = nonZeroPortRule2.Validate()
 	require.Error(t, err)
 }
 
@@ -1117,8 +1058,7 @@ func TestTooManyICMPFields(t *testing.T) {
 			},
 		},
 	}
-	err := tooManyICMPRule.Sanitize()
-	require.Equal(t, err, tooManyICMPRule.Validate())
+	err := tooManyICMPRule.Validate()
 	require.Error(t, err)
 
 	tooManyICMPDenyRule := Rule{
@@ -1134,8 +1074,7 @@ func TestTooManyICMPFields(t *testing.T) {
 			},
 		},
 	}
-	err = tooManyICMPDenyRule.Sanitize()
-	require.Equal(t, err, tooManyICMPDenyRule.Validate())
+	err = tooManyICMPDenyRule.Validate()
 	require.Error(t, err)
 }
 
@@ -1157,8 +1096,7 @@ func TestWrongICMPFieldFamily(t *testing.T) {
 			},
 		},
 	}
-	err := wrongFamilyICMPRule.Sanitize()
-	require.Equal(t, err, wrongFamilyICMPRule.Validate())
+	err := wrongFamilyICMPRule.Validate()
 	require.Error(t, err)
 
 	wrongFamilyICMPDenyRule := Rule{
@@ -1177,8 +1115,7 @@ func TestWrongICMPFieldFamily(t *testing.T) {
 			},
 		},
 	}
-	err = wrongFamilyICMPDenyRule.Sanitize()
-	require.Equal(t, err, wrongFamilyICMPDenyRule.Validate())
+	err = wrongFamilyICMPDenyRule.Validate()
 	require.Error(t, err)
 }
 
@@ -1270,109 +1207,30 @@ func TestICMPRuleWithOtherRuleFailed(t *testing.T) {
 	}
 
 	option.Config.EnableICMPRules = true
-	err := ingressICMPWithPort.Sanitize()
-	require.Equal(t, err, ingressICMPWithPort.Validate())
+	err := ingressICMPWithPort.Validate()
 	require.ErrorIs(t, err, errUnsupportedICMPWithToPorts)
-	err = egressICMPWithPort.Sanitize()
-	require.Equal(t, err, egressICMPWithPort.Validate())
+	err = egressICMPWithPort.Validate()
 	require.ErrorIs(t, err, errUnsupportedICMPWithToPorts)
-	err = ingressICMPDenyWithPort.Sanitize()
-	require.Equal(t, err, ingressICMPDenyWithPort.Validate())
+	err = ingressICMPDenyWithPort.Validate()
 	require.ErrorIs(t, err, errUnsupportedICMPWithToPorts)
-	err = egressICMPDenyWithPort.Sanitize()
-	require.Equal(t, err, egressICMPDenyWithPort.Validate())
+	err = egressICMPDenyWithPort.Validate()
 	require.ErrorIs(t, err, errUnsupportedICMPWithToPorts)
 }
 
-func BenchmarkCIDRSanitize(b *testing.B) {
+func BenchmarkCIDRValidate(b *testing.B) {
 	cidr4 := CIDRRule{Cidr: "192.168.100.200/24"}
 	cidr6 := CIDRRule{Cidr: "2001:0db8:85a3:0000:0000:8a2e:0370:7334/128"}
 
 	b.ReportAllocs()
 
 	for b.Loop() {
-		err := cidr4.sanitize()
+		err := cidr4.Validate()
 		if err != nil {
 			b.Fatal(err)
 		}
-		err = cidr6.sanitize()
+		err = cidr6.Validate()
 		if err != nil {
 			b.Fatal(err)
 		}
-	}
-}
-
-func TestSanitizeDefaultDeny(t *testing.T) {
-	for _, tc := range []struct {
-		before      Rule
-		wantError   bool
-		wantIngress bool
-		wantEgress  bool
-	}{
-		{
-			before:    Rule{},
-			wantError: true,
-		},
-		{
-			before: Rule{
-				Ingress: []IngressRule{{}},
-			},
-			wantIngress: true,
-		},
-		{
-			before: Rule{
-				IngressDeny: []IngressDenyRule{{}},
-			},
-			wantIngress: true,
-		},
-		{
-			before: Rule{
-				Ingress:     []IngressRule{{}},
-				IngressDeny: []IngressDenyRule{{}},
-			},
-			wantIngress: true,
-		},
-		{
-			before: Rule{
-				Egress:     []EgressRule{{}},
-				EgressDeny: []EgressDenyRule{{}},
-			},
-			wantEgress: true,
-		}, {
-			before: Rule{
-				EgressDeny: []EgressDenyRule{{}},
-			},
-			wantEgress: true,
-		},
-		{
-			before: Rule{
-				Egress: []EgressRule{{}},
-			},
-			wantEgress: true,
-		},
-		{
-			before: Rule{
-				Egress:  []EgressRule{{}},
-				Ingress: []IngressRule{{}},
-			},
-			wantEgress:  true,
-			wantIngress: true,
-		},
-	} {
-		b := tc.before
-		b.EndpointSelector = EndpointSelector{LabelSelector: &slim_metav1.LabelSelector{}}
-
-		err := b.Sanitize()
-		if tc.wantError {
-			assert.Error(t, err)
-			continue
-		}
-
-		assert.NoError(t, err)
-		assert.NotNil(t, b.EnableDefaultDeny.Egress)
-		assert.NotNil(t, b.EnableDefaultDeny.Ingress)
-
-		assert.Equal(t, tc.wantEgress, *b.EnableDefaultDeny.Egress, "Rule.EnableDefaultDeny.Egress should match")
-		assert.Equal(t, tc.wantIngress, *b.EnableDefaultDeny.Ingress, "Rule.EnableDefaultDeny.Ingress should match")
 	}
 }

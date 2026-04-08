@@ -80,7 +80,6 @@ func GetPolicyLabels(ns, name string, uid types.UID, derivedFrom string) labels.
 	labelsArr := labels.LabelArray{
 		labels.NewLabel(k8sConst.PolicyLabelDerivedFrom, derivedFrom, labels.LabelSourceK8s),
 		labels.NewLabel(k8sConst.PolicyLabelName, name, labels.LabelSourceK8s),
-		labels.NewLabel(k8sConst.PolicyLabelUID, string(uid), labels.LabelSourceK8s),
 	}
 
 	// For clusterwide policy namespace will be empty.
@@ -89,6 +88,7 @@ func GetPolicyLabels(ns, name string, uid types.UID, derivedFrom string) labels.
 		labelsArr = append(labelsArr, nsLabel)
 	}
 
+	labelsArr = append(labelsArr, labels.NewLabel(k8sConst.PolicyLabelUID, string(uid), labels.LabelSourceK8s))
 	return labelsArr
 }
 

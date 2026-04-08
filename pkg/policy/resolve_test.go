@@ -19,12 +19,12 @@ import (
 
 	"github.com/cilium/cilium/pkg/endpoint/regeneration"
 	"github.com/cilium/cilium/pkg/identity"
-	"github.com/cilium/cilium/pkg/k8s/apis/cilium.io/utils"
 	slim_metav1 "github.com/cilium/cilium/pkg/k8s/slim/k8s/apis/meta/v1"
 	"github.com/cilium/cilium/pkg/labels"
 	"github.com/cilium/cilium/pkg/option"
 	"github.com/cilium/cilium/pkg/policy/api"
 	"github.com/cilium/cilium/pkg/policy/types"
+	"github.com/cilium/cilium/pkg/policy/utils"
 	"github.com/cilium/cilium/pkg/u8proto"
 )
 
@@ -90,7 +90,6 @@ func GenerateL3IngressRules(numRules int) (api.Rules, identity.IdentityMap) {
 			Ingress:          []api.IngressRule{ingRule},
 			Labels:           utils.GetPolicyLabels("default", "l3-ingress", uuid, utils.ResourceTypeCiliumNetworkPolicy),
 		}
-		rule.Sanitize()
 		rules = append(rules, &rule)
 	}
 	return rules, generateNumIdentities(3000)
@@ -117,7 +116,6 @@ func GenerateL3EgressRules(numRules int) (api.Rules, identity.IdentityMap) {
 			Egress:           []api.EgressRule{egRule},
 			Labels:           utils.GetPolicyLabels("default", "l3-egress", uuid, utils.ResourceTypeCiliumNetworkPolicy),
 		}
-		rule.Sanitize()
 		rules = append(rules, &rule)
 	}
 	return rules, generateNumIdentities(3000)
@@ -135,7 +133,6 @@ func GenerateCIDRRules(numRules int) (api.Rules, identity.IdentityMap) {
 			Egress:           []api.EgressRule{generateCIDREgressRule(i)},
 			Labels:           utils.GetPolicyLabels("default", "cidr", uuid, utils.ResourceTypeCiliumNetworkPolicy),
 		}
-		rule.Sanitize()
 		rules = append(rules, &rule)
 	}
 	return rules, generateCIDRIdentities(rules)
@@ -151,7 +148,6 @@ func GenerateUniqueRules(numRules int) (api.Rules, identity.IdentityMap) {
 			Egress:           []api.EgressRule{generateCIDREgressRule(i)},
 			Labels:           utils.GetPolicyLabels("default", "cidr", uuid, utils.ResourceTypeCiliumNetworkPolicy),
 		}
-		rule.Sanitize()
 		rules = append(rules, &rule)
 	}
 	return rules, generateCIDRIdentities(rules)
@@ -167,7 +163,6 @@ func GenerateMatchAllRules(numRules int) (api.Rules, identity.IdentityMap) {
 			Egress:           []api.EgressRule{generateCIDREgressRule(i)},
 			Labels:           utils.GetPolicyLabels("default", "cidr", uuid, utils.ResourceTypeCiliumNetworkPolicy),
 		}
-		rule.Sanitize()
 		rules = append(rules, &rule)
 	}
 	return rules, generateCIDRIdentities(rules)
@@ -330,7 +325,6 @@ func TestEgressCIDRTCPPort(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 
@@ -409,7 +403,6 @@ func TestEgressWildcardCIDRMatchesWorld(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 
@@ -492,7 +485,6 @@ func TestL7WithIngressWildcard(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 
@@ -578,7 +570,6 @@ func TestL7WithLocalHostWildcard(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 
@@ -672,7 +663,6 @@ func TestMapStateWithIngressWildcard(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 
@@ -786,7 +776,6 @@ func TestMapStateWithIngress(t *testing.T) {
 		},
 	}
 
-	rule1.Sanitize()
 	_, _, err := repo.mustAdd(rule1)
 	require.NoError(t, err)
 

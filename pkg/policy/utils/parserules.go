@@ -9,6 +9,7 @@ import (
 )
 
 // RulestoPolicyEntries converts the external rule type to the internal policy entry representation.
+// Only used for testing.
 func RulesToPolicyEntries(rules api.Rules) types.PolicyEntries {
 	entries := types.PolicyEntries{}
 	for _, rule := range rules {

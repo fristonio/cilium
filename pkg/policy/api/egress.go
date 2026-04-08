@@ -264,3 +264,47 @@ func (e *EgressDenyRule) CreateDerivative(ctx context.Context) (*EgressDenyRule,
 	newRule.ToGroups = nil
 	return newRule, nil
 }
+
+func (e *EgressCommonRule) l3Members() map[string]int {
+	return map[string]int{
+		"ToCIDR":      len(e.ToCIDR),
+		"ToCIDRSet":   countNonGeneratedCIDRRules(e.ToCIDRSet),
+		"ToEndpoints": countNonGeneratedEndpoints(e.ToEndpoints),
+		"ToEntities":  len(e.ToEntities),
+		"ToServices":  len(e.ToServices),
+		"ToGroups":    len(e.ToGroups),
+		"ToNodes":     len(e.ToNodes),
+	}
+}
+
+func (e *EgressCommonRule) l3DependentL4Support() map[string]bool {
+	return map[string]bool{
+		"ToCIDR":      true,
+		"ToCIDRSet":   true,
+		"ToEndpoints": true,
+		"ToEntities":  true,
+		"ToServices":  true,
+		"ToGroups":    true,
+		"ToNodes":     true,
+	}
+}
+
+func (e *EgressRule) l3Members() map[string]int {
+	l3Members := e.EgressCommonRule.l3Members()
+	l3Members["ToFQDNs"] = len(e.ToFQDNs)
+	return l3Members
+}
+
+func (e *EgressRule) l3DependentL4Support() map[string]bool {
+	l3DependentL4Support := e.EgressCommonRule.l3DependentL4Support()
+	l3DependentL4Support["ToFQDNs"] = true
+	return l3DependentL4Support
+}
+
+func (e *EgressDenyRule) l3Members() map[string]int {
+	return e.EgressCommonRule.l3Members()
+}
+
+func (e *EgressDenyRule) l3DependentL4Support() map[string]bool {
+	return e.EgressCommonRule.l3DependentL4Support()
+}

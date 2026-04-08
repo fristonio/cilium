@@ -1241,7 +1241,7 @@ func TestCNPWildcardPortListenerRedirectToEnvoy(t *testing.T) {
 			}},
 		}},
 	}
-	require.NoError(t, cnpRule.Sanitize())
+	require.NoError(t, cnpRule.Validate())
 	repo.MustAddList(api.Rules{cnpRule})
 
 	selPolicy, _, err := repo.GetSelectorPolicy(localIdentity, 0, &dummyPolicyStats{}, ep.GetID())
